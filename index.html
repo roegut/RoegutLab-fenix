@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roegut Lab — Set de producción</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --cream:#F4F0E6;
+  --cream-soft:#ECE6D6;
+  --ink:#211D17;
+  --ink-soft:#5B5648;
+  --ink-faint:#9C9483;
+  --gold:#A87B2E;
+  --gold-deep:#7A571E;
+  --gold-pale:#E8D6AE;
+  --olive:#5C6650;
+  --olive-pale:#DCE2D2;
+  --rust:#9C4B2E;
+  --line:#D9D0BA;
+  --paper:#FBF9F2;
+  --shadow: 0 1px 0 rgba(33,29,23,0.05);
+
+  /* Roegut Lab neon system — del logo: void casi-negro + degradé amarillo→magenta */
+  --void:#131313;
+  --void-soft:#1E1C1C;
+  --neon-amber:#FFD23D;
+  --neon-magenta:#FF2E92;
+  --neon-acid:#C8FF3D;
+  --neon-grad: linear-gradient(135deg, var(--neon-amber), var(--neon-magenta));
+  --neon-grad-soft: linear-gradient(135deg, rgba(255,210,61,0.18), rgba(255,46,146,0.18));
+  --neon-glow: 0 0 0 1px rgba(255,46,146,0.35), 0 0 18px rgba(255,46,146,0.18);
+  --neon-glow-acid: 0 0 0 1px rgba(200,255,61,0.4), 0 0 16px rgba(200,255,61,0.22);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--cream);
+  background-image:
+    radial-gradient(ellipse 800px 500px at 10% -10%, rgba(168,123,46,0.07), transparent),
+    radial-gradient(ellipse 600px 400px at 100% 0%, rgba(92,102,80,0.06), transparent);
+  color:var(--ink);
+  font-family:'Inter', sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{
+  max-width:720px;
+  margin:0 auto;
+  padding:32px 20px 80px;
+}
+
+/* ---------- HEADER / SLATE ---------- */
+.slate{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  margin-bottom:28px;
+  padding-bottom:18px;
+  border-bottom:1px solid var(--line);
+}
+.slate-brand{
+  font-family:'Source Serif 4', serif;
+  font-weight:600;
+  font-size:22px;
+  letter-spacing:0.02em;
+  color:var(--ink);
+}
+.slate-brand span{color:var(--gold);}
+.slate-sub{
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  margin-top:3px;
+}
+.slate-stats{
+  text-align:right;
+  display:flex;
+  gap:22px;
+}
+.stat{display:flex; flex-direction:column; align-items:flex-end;}
+.stat-num{font-family:'Source Serif 4', serif; font-size:24px; font-weight:600; color:var(--ink); line-height:1;}
+.stat-label{font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); margin-top:4px;}
+.stat.streak-stat{
+  background:var(--void);
+  border-radius:10px;
+  padding:8px 14px 7px;
+  align-items:center;
+}
+.stat-num.streak{
+  color:var(--neon-magenta);
+  text-shadow:0 0 14px rgba(255,46,146,0.45);
+}
+.stat.streak-stat .stat-label{color:var(--neon-amber); opacity:0.85;}
+
+/* ---------- PROGRESS RAIL ---------- */
+.rail-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px 20px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.rail-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  margin-bottom:10px;
+}
+.rail-title{font-size:12px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-soft); font-weight:600;}
+.rail-pct{font-family:'Source Serif 4', serif; font-size:15px; color:var(--gold-deep); font-weight:600;}
+.rail-track{
+  height:8px;
+  background:var(--cream-soft);
+  border-radius:6px;
+  overflow:hidden;
+  position:relative;
+}
+.rail-fill{
+  height:100%;
+  background:linear-gradient(90deg, var(--gold-deep), var(--gold));
+  border-radius:6px;
+  transition:width 0.6s cubic-bezier(.22,1,.36,1);
+}
+.rail-phases{
+  display:flex;
+  justify-content:space-between;
+  margin-top:10px;
+  font-size:10.5px;
+  color:var(--ink-faint);
+  letter-spacing:0.02em;
+}
+.rail-phases span{flex:1; text-align:center;}
+.rail-phases span:first-child{text-align:left;}
+.rail-phases span:last-child{text-align:right;}
+.rail-phases span.active{color:var(--gold-deep); font-weight:600;}
+
+/* ---------- MAIN MISSION CARD ---------- */
+.mission-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:0;
+  margin-bottom:18px;
+  box-shadow:0 4px 24px rgba(33,29,23,0.06), var(--shadow);
+  overflow:hidden;
+  position:relative;
+}
+.mission-tape{
+  position:absolute;
+  top:0; left:0; right:0;
+  height:5px;
+  background:var(--neon-grad);
+}
+.mission-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 24px 0;
+}
+.take-tag{
+  font-family:'Inter', sans-serif;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:0.1em;
+  color:var(--paper);
+  background:var(--void);
+  padding:5px 10px;
+  border-radius:5px;
+  box-shadow: inset 0 0 0 1px rgba(255,46,146,0.3);
+}
+.phase-tag{
+  font-size:11px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--gold-deep);
+  font-weight:600;
+}
+.mission-body{padding:18px 24px 24px;}
+.mission-title{
+  font-family:'Source Serif 4', serif;
+  font-size:25px;
+  font-weight:600;
+  line-height:1.28;
+  color:var(--ink);
+  margin:6px 0 10px;
+}
+.mission-desc{
+  font-size:14.5px;
+  line-height:1.65;
+  color:var(--ink-soft);
+  margin-bottom:18px;
+}
+.mission-meta{
+  display:flex;
+  gap:18px;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+}
+.meta-pill{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  color:var(--ink-soft);
+  background:var(--cream-soft);
+  padding:6px 12px;
+  border-radius:20px;
+}
+.meta-pill b{color:var(--ink); font-weight:600;}
+
+/* timer */
+.timer-zone{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  background:var(--cream-soft);
+  border-radius:12px;
+  padding:14px 18px;
+  margin-bottom:18px;
+}
+.timer-display{
+  font-family:'Source Serif 4', serif;
+  font-size:32px;
+  font-weight:600;
+  color:var(--ink);
+  min-width:92px;
+  letter-spacing:0.01em;
+}
+.timer-display.running{color:var(--gold-deep);}
+.timer-controls{display:flex; gap:8px; flex:1;}
+.tbtn{
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'Inter', sans-serif;
+  font-size:12.5px;
+  font-weight:600;
+  padding:9px 14px;
+  border-radius:8px;
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.tbtn:hover{background:var(--void); color:var(--paper); border-color:var(--neon-magenta); box-shadow:var(--neon-glow);}
+.tbtn:active{transform:scale(0.97);}
+.tbtn.primary{background:var(--gold-deep); color:var(--paper); border-color:var(--gold-deep);}
+.tbtn.primary:hover{background:var(--void); border-color:var(--neon-magenta); box-shadow:var(--neon-glow);}
+
+textarea.log-input{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--paper);
+  border-radius:10px;
+  padding:12px 14px;
+  font-family:'Inter', sans-serif;
+  font-size:13.5px;
+  color:var(--ink);
+  resize:vertical;
+  min-height:64px;
+  margin-bottom:14px;
+  line-height:1.5;
+}
+textarea.log-input:focus{outline:none; border-color:var(--neon-magenta); box-shadow:var(--neon-glow);}
+textarea.log-input::placeholder{color:var(--ink-faint);}
+
+.action-row{display:flex; gap:10px;}
+.btn-complete{
+  flex:1;
+  background:var(--olive);
+  color:var(--paper);
+  border:1px solid var(--olive);
+  font-family:'Inter', sans-serif;
+  font-weight:700;
+  font-size:14px;
+  padding:14px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:all 0.15s;
+  letter-spacing:0.01em;
+}
+.btn-complete:hover{background:var(--void); border-color:var(--neon-acid); color:var(--neon-acid); box-shadow:var(--neon-glow-acid); transform:translateY(-1px);}
+.btn-complete:active{transform:translateY(0);}
+.btn-skip{
+  background:transparent;
+  color:var(--ink-faint);
+  border:1px solid var(--line);
+  font-family:'Inter', sans-serif;
+  font-size:13px;
+  font-weight:500;
+  padding:14px 18px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.btn-skip:hover{color:var(--neon-magenta); border-color:var(--neon-magenta);}
+
+/* ---------- TUTORIAL BLOCK ---------- */
+.tutorial-toggle{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  cursor:pointer;
+  user-select:none;
+  font-size:13px;
+  font-weight:600;
+  color:var(--gold-deep);
+  padding:11px 0;
+  margin-bottom:6px;
+  border-top:1px dashed var(--line);
+  border-bottom:1px dashed var(--line);
+}
+.tutorial-toggle-left{display:flex; align-items:center; gap:8px;}
+.tutorial-toggle:hover{color:var(--neon-magenta);}
+.tutorial-chevron{font-size:11px; transition:transform 0.25s; color:var(--ink-faint);}
+.tutorial-chevron.open{transform:rotate(180deg);}
+.tutorial-mini-progress{
+  font-size:11px;
+  color:var(--ink-faint);
+  font-weight:600;
+  background:var(--cream-soft);
+  padding:2px 9px;
+  border-radius:10px;
+  transition:all 0.2s;
+}
+.tutorial-mini-progress.complete{
+  background:var(--void);
+  color:var(--neon-acid);
+  box-shadow:0 0 8px rgba(200,255,61,0.4);
+}
+.tutorial-panel{
+  display:none;
+  background:var(--cream-soft);
+  border-radius:10px;
+  padding:16px 16px 18px;
+  margin-bottom:18px;
+}
+.tutorial-panel.open{display:block;}
+
+/* level bar inside the tutorial panel */
+.level-bar-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:16px;
+}
+.level-bar-track{
+  flex:1;
+  height:6px;
+  background:var(--cream);
+  border-radius:6px;
+  overflow:hidden;
+}
+.level-bar-fill{
+  height:100%;
+  background:var(--neon-grad);
+  border-radius:6px;
+  transition:width 0.45s cubic-bezier(.22,1,.36,1);
+}
+.level-bar-label{
+  font-size:11px;
+  font-weight:700;
+  color:var(--ink-soft);
+  white-space:nowrap;
+}
+
+.why-box{
+  display:flex;
+  gap:10px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:11px 14px;
+  margin-bottom:16px;
+  font-size:13px;
+  color:var(--ink-soft);
+  line-height:1.55;
+}
+.why-box b{color:var(--gold-deep);}
+
+.tutorial-step{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  margin-bottom:8px;
+  overflow:hidden;
+  transition:border-color 0.2s, background 0.2s;
+}
+.tutorial-step.step-done{
+  background:var(--olive-pale);
+  border-color:var(--olive);
+}
+.tutorial-step-row{
+  display:flex;
+  gap:11px;
+  align-items:flex-start;
+  padding:11px 13px;
+  cursor:pointer;
+}
+.step-check{
+  flex-shrink:0;
+  width:21px; height:21px;
+  border-radius:6px;
+  border:1.5px solid var(--ink-faint);
+  background:var(--paper);
+  margin-top:1px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  color:transparent;
+  transition:all 0.15s;
+}
+.tutorial-step.step-done .step-check{
+  background:var(--void);
+  border-color:var(--neon-acid);
+  color:var(--neon-acid);
+  box-shadow:0 0 10px rgba(200,255,61,0.45);
+}
+.step-main{flex:1;}
+.step-title{
+  font-size:13.5px;
+  font-weight:600;
+  color:var(--ink);
+  line-height:1.45;
+}
+.tutorial-step.step-done .step-title{
+  color:var(--ink-soft);
+  text-decoration:line-through;
+  text-decoration-color:var(--ink-faint);
+}
+.step-title .step-num-tag{
+  color:var(--gold-deep);
+  font-weight:700;
+  margin-right:4px;
+}
+.step-title b{color:var(--gold-deep); font-weight:600;}
+.step-title i, .step-detail i{font-style:italic; color:var(--ink);}
+.step-title code, .step-detail code{
+  background:var(--cream-soft);
+  padding:1px 6px;
+  border-radius:4px;
+  font-family:'Inter',sans-serif;
+  font-size:12px;
+  color:var(--rust);
+  font-style:normal;
+}
+.step-detail{
+  font-size:12.5px;
+  color:var(--ink-soft);
+  line-height:1.6;
+  margin-top:6px;
+  padding-top:8px;
+  border-top:1px dashed var(--line);
+}
+.step-detail b{color:var(--gold-deep); font-weight:600;}
+.step-why{
+  font-size:12px;
+  color:var(--gold-deep);
+  margin-top:7px;
+  font-style:italic;
+}
+
+.tutorial-tip{
+  display:flex;
+  gap:10px;
+  background:var(--gold-pale);
+  border-radius:8px;
+  padding:10px 14px;
+  margin-top:10px;
+  font-size:12.5px;
+  color:var(--gold-deep);
+  line-height:1.5;
+}
+.tutorial-tip b{color:var(--ink);}
+
+.tutorial-complete-banner{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--void);
+  color:var(--neon-acid);
+  border-radius:8px;
+  padding:10px 14px;
+  margin-top:10px;
+  font-size:12.5px;
+  font-weight:600;
+  box-shadow:var(--neon-glow-acid);
+}
+
+/* ---------- DONE STATE ---------- */
+.done-flash{
+  text-align:center;
+  padding:48px 24px;
+}
+.done-icon{font-size:40px; margin-bottom:6px;}
+.done-title{font-family:'Source Serif 4', serif; font-size:22px; font-weight:600; margin-bottom:8px;}
+.done-sub{font-size:13.5px; color:var(--ink-soft); margin-bottom:22px;}
+
+/* ---------- ALL CLEAR ---------- */
+.empty-state{
+  text-align:center;
+  padding:56px 24px;
+}
+.empty-state .done-icon{font-size:46px;}
+
+/* ---------- LOG / HISTORY ---------- */
+.history-toggle{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  cursor:pointer;
+  padding:14px 20px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:14px;
+  margin-bottom:12px;
+  user-select:none;
+}
+.history-toggle:hover{background:var(--cream-soft);}
+.history-toggle-label{
+  font-size:12px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  font-weight:600;
+}
+.history-chevron{
+  font-size:13px;
+  color:var(--ink-faint);
+  transition:transform 0.25s;
+}
+.history-chevron.open{transform:rotate(180deg);}
+.history-panel{
+  display:none;
+  margin-bottom:20px;
+}
+.history-panel.open{display:block;}
+
+.phase-block{margin-bottom:18px;}
+.phase-block-head{
+  font-size:11.5px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--gold-deep);
+  font-weight:700;
+  margin:0 4px 8px;
+  display:flex;
+  justify-content:space-between;
+}
+.task-row{
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 14px;
+  margin-bottom:6px;
+}
+.task-row.done{opacity:0.55;}
+.task-check{
+  width:18px; height:18px;
+  border-radius:50%;
+  border:1.5px solid var(--ink-faint);
+  flex-shrink:0;
+  margin-top:2px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+  color:transparent;
+}
+.task-row.done .task-check{
+  background:var(--olive);
+  border-color:var(--olive);
+  color:var(--paper);
+}
+.task-text{flex:1;}
+.task-text-title{font-size:13.5px; color:var(--ink); font-weight:500; line-height:1.4;}
+.task-row.done .task-text-title{text-decoration:line-through; text-decoration-color:var(--ink-faint);}
+.task-note{font-size:12px; color:var(--ink-soft); margin-top:3px; font-style:italic; line-height:1.4;}
+.task-when{font-size:10.5px; color:var(--ink-faint); white-space:nowrap; margin-top:2px;}
+
+.reset-zone{
+  text-align:center;
+  margin-top:30px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+}
+.reset-link{
+  font-size:11.5px;
+  color:var(--ink-faint);
+  text-decoration:underline;
+  cursor:pointer;
+  background:none;
+  border:none;
+  font-family:'Inter', sans-serif;
+}
+.reset-link:hover{color:var(--rust);}
+
+.toast{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--void);
+  color:var(--paper);
+  font-size:13px;
+  font-weight:500;
+  padding:11px 20px;
+  border-radius:10px;
+  opacity:0;
+  pointer-events:none;
+  transition:all 0.3s ease;
+  z-index:50;
+  white-space:nowrap;
+  box-shadow:0 0 0 1px rgba(255,210,61,0.25), 0 8px 24px rgba(0,0,0,0.25);
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+@media (max-width:480px){
+  .slate{flex-direction:column; gap:14px;}
+  .slate-stats{align-self:flex-end;}
+  .mission-title{font-size:21px;}
+  .timer-display{font-size:26px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <div class="slate">
+    <div>
+      <div class="slate-brand">ROEGUT <span>LAB</span></div>
+      <div class="slate-sub">Set de producción · plan 90 días</div>
+    </div>
+    <div class="slate-stats">
+      <div class="stat streak-stat">
+        <div class="stat-num streak" id="streakNum">0</div>
+        <div class="stat-label">racha</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="doneNum">0</div>
+        <div class="stat-label">tomas OK</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rail-card">
+    <div class="rail-top">
+      <div class="rail-title">Progreso del plan</div>
+      <div class="rail-pct" id="railPct">0%</div>
+    </div>
+    <div class="rail-track"><div class="rail-fill" id="railFill" style="width:0%"></div></div>
+    <div class="rail-phases" id="railPhases"></div>
+  </div>
+
+  <div id="missionSlot"></div>
+
+  <div class="history-toggle" id="historyToggle">
+    <span class="history-toggle-label">Ver todas las tomas del plan</span>
+    <span class="history-chevron" id="historyChevron">▾</span>
+  </div>
+  <div class="history-panel" id="historyPanel"></div>
+
+  <div class="reset-zone">
+    <button class="reset-link" id="resetBtn">reiniciar todo el progreso</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+
+// ---------------------------------------------------------------
+// DATA — el plan de 90 días, partido en "tomas" jugables
+// ---------------------------------------------------------------
+const PHASES = [
+  { id:'fund', label:'Fundación', short:'S1–2' },
+  { id:'valid', label:'Validación', short:'S3–6' },
+  { id:'content', label:'Contenido', short:'S7–10' },
+  { id:'album', label:'Álbum', short:'S11–13' },
+];
+
+const TASKS = [
+  // FASE 1 — Fundación técnica (semanas 1-2)
+  { id:'f1', phase:'fund', title:'Activar y optimizar tu Google Business Profile', desc:'Crea o ajusta el perfil: nombre Roegut Lab, categoría principal Estudio de fotografía, secundarias Fotógrafo de retratos y Fotógrafo comercial. Esto es lo que más rápido te hace encontrable en Maps.', minutes:25, tag:'SEO',
+    why:'Cuando alguien busca "fotógrafo LinkedIn cerca de mí" en el celular, Google Maps muestra primero a quien tiene perfil activo y completo. Sin esto, ni apareces en esa búsqueda aunque tengas la mejor web del mundo.',
+    tutorial:[
+      { title:'Abre el navegador y entra a <b>business.google.com</b>. Inicia sesión con la cuenta de Gmail que vas a usar para Roegut Lab (de preferencia una cuenta dedicada al negocio, no tu Gmail personal de toda la vida).', detail:'Este es el panel oficial de Google para gestionar cómo aparece tu negocio en Google Maps y en los resultados de búsqueda. Si usas la cuenta correcta desde el inicio, evitas perder acceso al perfil después.' },
+      { title:'En la barra de búsqueda superior escribe <b>Roegut Lab</b> y dale enter. Si aparece un resultado que dice "¿Es este tu negocio?", haz clic en <b>Reclamar este perfil</b>. Si no aparece nada, busca el botón <b>Agregar tu empresa a Google</b> o <b>Crear perfil</b>.', detail:'Reclamar un perfil existente conserva reseñas o datos que ya pudieran existir. Crear uno nuevo solo cuando estás 100% seguro de que no existe evita tener dos perfiles duplicados compitiendo entre sí, lo cual confunde a Google y te baja el posicionamiento.' },
+      { title:'En el campo <b>Nombre de la empresa</b> escribe exactamente <b>Roegut Lab</b>. En <b>Categoría de la empresa</b> escribe y selecciona <b>Estudio de fotografía</b> de la lista que te sugiere Google (tiene que ser una categoría existente en su sistema, no texto libre).', detail:'La categoría es la señal más fuerte que usa Google para decidir en qué búsquedas te muestra. "Estudio de fotografía" es más específica y competitiva que "Fotógrafo" genérico, y te agrupa con negocios similares de mayor intención de compra.' },
+      { title:'Busca la sección <b>Categorías adicionales</b> (a veces está dentro de "Editar perfil" → "Información empresarial" → "Detalles"). Agrega <b>Fotógrafo de retratos</b> y <b>Fotógrafo comercial</b> como categorías secundarias.', detail:'Las categorías secundarias amplían las búsquedas en las que apareces sin diluir tu categoría principal. Esto es lo que te hace aparecer tanto si alguien busca "estudio fotográfico San Isidro" como "fotógrafo de retratos Lima".' },
+      { title:'En <b>Dirección</b>, ingresa la dirección de tu estudio o zona de trabajo en San Isidro. Si trabajas a domicilio sin local fijo, marca la opción <b>"Visito o entrego productos/servicios a mis clientes"</b> y oculta la dirección exacta si así lo prefieres.', detail:'La dirección (visible o de área) es lo que le permite a Google mostrarte cuando alguien busca "cerca de mí". Sin esto, ninguna otra optimización funciona del todo bien.' },
+      { title:'Completa <b>Teléfono</b> y <b>Sitio web</b> con tus datos reales y vigentes.', detail:'Estos son los dos campos que Google usa para verificar que el negocio es legítimo y activo, y son los que la gente usa para contactarte directo desde la ficha sin pasar por tu web.' },
+      { title:'En el campo <b>Descripción de la empresa</b> (dentro de "Editar perfil" → "Información empresarial"), pega esta frase ajustándola si hace falta: <i>"Roegut Lab es un estudio de fotografía en San Isidro, Lima, especializado en retratos de marca personal, sesiones de LinkedIn y fotografía familiar, dirigido por Javier Roeder."</i>', detail:'Este texto es el que Google y las herramientas de búsqueda con IA leen primero para entender qué haces. Usar lenguaje literal y directo (no poético) mejora muchísimo que te encuentren por las palabras exactas que la gente busca.' },
+      { title:'Haz clic en <b>Guardar</b>. Luego Google puede pedirte verificar el negocio por video, código postal o llamada — sigue las instrucciones que aparezcan en pantalla y completa la verificación en cuanto te llegue el código.', detail:'Un perfil sin verificar tiene visibilidad muy limitada o nula en Maps. La verificación es obligatoria para que el perfil cuente de verdad para tu SEO local.' }
+    ],
+    tip:'Si ya existe un perfil viejo con datos sueltos o desactualizados, es mejor reclamarlo y editarlo que crear uno nuevo — empezar de cero te hace perder reseñas o historial que ya pudiera tener.'
+  },
+  { id:'f2', phase:'fund', title:'Subir 8 fotos al Google Business Profile', desc:'Elige tu mejor material: editorial, retrato, BTS. Google premia perfiles con actividad reciente sobre los que están abandonados.', minutes:15, tag:'SEO',
+    why:'Google usa la frecuencia de actividad como señal de que el negocio está "vivo". Un perfil con fotos viejas de hace meses se hunde en el ranking frente a uno que sube contenido seguido.',
+    tutorial:[
+      { title:'Antes de entrar a Google, selecciona en tu computadora 8 fotos ya editadas: 3 editoriales/artísticas, 3 retratos de cliente (con permiso de uso) y 2 de tu estudio, equipo o setup de luces.', detail:'Mezclar tipos de foto muestra a la vez tu nivel artístico y tu seriedad profesional — esto es justo lo que diferencia tu perfil de uno genérico de "fotógrafo de eventos".' },
+      { title:'Entra a tu perfil en <b>business.google.com</b>, ve al menú lateral y haz clic en la pestaña <b>Fotos</b>.', detail:'Esta es la sección que alimenta directamente las imágenes que la gente ve cuando tu negocio aparece en Maps o en la ficha de búsqueda de Google.' },
+      { title:'Haz clic en el botón <b>Añadir fotos</b> (o el ícono de "+"). Sube primero tu foto más fuerte y al subirla, márcala como <b>Foto de portada</b> si Google te da esa opción.', detail:'La foto de portada es la primera impresión visual que alguien tiene de ti antes de hacer clic en cualquier otra cosa — debe ser la pieza que mejor representa tu nivel.' },
+      { title:'Repite el proceso con las otras 7 fotos, subiéndolas una por una o en lote si la interfaz lo permite.', detail:'Mientras más fotos de calidad tenga el perfil, más tiempo pasa la gente viéndolo, y Google interpreta ese tiempo de permanencia como una señal de que el perfil es relevante.' },
+      { title:'Pon un recordatorio en tu calendario para repetir esta misma tarea cada 2-3 semanas con material nuevo.', detail:'Google premia con mejor posicionamiento a los perfiles que muestran actividad reciente y constante, frente a los que suben fotos una sola vez y los abandonan.' }
+    ]
+  },
+  { id:'f3', phase:'fund', title:'Escribir la página de servicio: LinkedIn', desc:'Crea /fotos-linkedin-lima. Ataca la objeción real: "no sé posar". Incluye qué incluye la sesión, precio orientativo y una FAQ corta.', minutes:40, tag:'Web',
+    why:'Una sola página genérica de "servicios" compite muy mal en Google contra páginas específicas. Cuando alguien busca exactamente "fotos LinkedIn Lima", Google prioriza páginas que hablan de exactamente eso.',
+    tutorial:[
+      { title:'Abre el editor de tu sitio web (Wix, WordPress, Webflow o el que uses) y crea una <b>página nueva</b>. En la configuración de URL/slug de esa página escribe exactamente <b>fotos-linkedin-lima</b> (sin tildes ni espacios).', detail:'La URL es una de las señales que Google lee para entender de qué trata la página. Tener la palabra clave exacta en la URL ayuda a que aparezcas cuando alguien busca justo eso.' },
+      { title:'En el primer bloque de texto, escribe un título grande (encabezado H1): <b>"Fotos profesionales para LinkedIn en Lima"</b>.', detail:'El H1 es el título principal que tanto Google como la persona que llega a la página leen primero — tiene que contener la frase de búsqueda exacta para posicionar bien.' },
+      { title:'Justo debajo, escribe un párrafo de 3-4 líneas que nombre el problema real de tu cliente: no saber posar, sentir que su foto actual no representa su nivel profesional. Promete resolverlo con dirección guiada paso a paso durante la sesión.', detail:'Nombrar la objeción explícitamente (en vez de evitarla) hace que la persona sienta "este fotógrafo me entiende" — es el gancho emocional que convierte una visita en una reserva.' },
+      { title:'Agrega una lista (con viñetas) de qué incluye la sesión: duración exacta, cuántos looks/cambios de ropa permite, cuántas fotos editadas entrega, y en cuántos días las recibe el cliente.', detail:'La claridad en lo que se entrega reduce las dudas que generan que alguien escriba a preguntar en vez de reservar directo — entre más se autoexplique la página, menos friction hay para comprar.' },
+      { title:'Agrega el precio orientativo: <b>S/250–350</b>. Debajo, coloca un botón visible con el texto <b>"Reservar mi sesión"</b> que enlace a tu WhatsApp o a un formulario de contacto.', detail:'Mostrar precio filtra a la gente que no es tu cliente ideal y deja pasar más rápido a la que sí está lista para reservar — esconder el precio genera más mensajes de gente solo "preguntando" sin intención real de compra.' },
+      { title:'Al final de la página, agrega un bloque de <b>Preguntas frecuentes</b> con al menos 3 preguntas reales en formato pregunta-respuesta (puedes usar las que armas en la tarea f6).', detail:'Este formato pregunta-respuesta es justo el que los buscadores con inteligencia artificial (como ChatGPT o el modo IA de Google) prefieren citar cuando alguien les pregunta por un fotógrafo — te da ventaja en ese tipo de búsqueda también.' },
+      { title:'Guarda y publica la página. Luego ábrela en una ventana de incógnito para revisar que se vea bien y que el botón de contacto funcione correctamente.', detail:'Revisar en incógnito simula la experiencia real de un visitante nuevo, sin que tu sesión guardada o configuraciones personales te oculten algún error.' }
+    ],
+    tip:'Escribe en primera persona, como si hablaras directo con la persona que está dudando si reservar. Nada de lenguaje corporativo genérico tipo "ofrecemos soluciones fotográficas integrales".'
+  },
+  { id:'f4', phase:'fund', title:'Escribir la página de servicio: Familiar', desc:'Crea /sesion-fotos-familiar-lima. Habla de ubicaciones (Olivar de San Isidro, Barranco, a domicilio) y paquetes por número de integrantes.', minutes:40, tag:'Web',
+    tutorial:[
+      { title:'Crea una página nueva con URL <b>sesion-fotos-familiar-lima</b> y un H1 que diga <b>"Sesión de fotos familiar en Lima"</b>.', detail:'Misma lógica que la página de LinkedIn: la URL y el título tienen que contener la frase exacta que la gente busca en Google.' },
+      { title:'Describe en un párrafo corto las 3 opciones de locación que ofreces: <b>El Olivar de San Isidro</b>, <b>Barranco</b>, o <b>a domicilio</b>. Para cada una escribe una línea de por qué funciona bien (luz natural, ambiente, comodidad de no salir de casa).', detail:'Mencionar ubicaciones específicas de Lima ayuda a tu SEO local (la gente busca "sesión de fotos familiar San Isidro" o "El Olivar") y además ayuda a la persona a decidir más rápido sin tener que preguntarte.' },
+      { title:'Crea 2-3 bloques de paquetes según número de integrantes (ej: "Familia de 3-4" y "Familia numerosa") con precio orientativo entre <b>S/400 y S/700</b> según duración y entregables.', detail:'Los paquetes con precio visible evitan la pregunta más común antes de contratar ("¿cuánto cuesta?") y agilizan que la persona decida sin fricción.' },
+      { title:'Sube 3-4 fotos de muestra del estilo editorial que aplicas a sesiones familiares — pueden ser de tu archivo o de sesiones de validación que ya hayas hecho.', detail:'En fotografía, las imágenes venden mucho más que el texto. Mostrar el resultado final es lo que convence más que cualquier descripción de servicio.' },
+      { title:'Agrega un bloque de FAQ al final con preguntas como "¿qué pasa si llueve el día de la sesión?", "¿cuánto dura la sesión?" y "¿cómo recibo las fotos finales?".', detail:'Resolver estas dudas antes de que las hagan reduce mensajes de consulta repetitivos y mejora tu posicionamiento en búsquedas con IA, que prefieren contenido en formato pregunta-respuesta.' },
+      { title:'Publica la página y compártela contigo mismo por WhatsApp para revisar cómo se ve en celular — la mayoría de tus visitas van a venir desde el teléfono.', detail:'Si el diseño se rompe o el texto se ve apretado en móvil, pierdes clientes potenciales sin darte cuenta, porque la mayoría de las búsquedas locales se hacen desde el celular.' }
+    ]
+  },
+  { id:'f5', phase:'fund', title:'Escribir la página de servicio: Editorial', desc:'Crea /retrato-editorial-lima. Es tu portafolio de arte puro — la pieza que vende a las otras dos líneas. Pocas palabras, fotos grandes.', minutes:35, tag:'Web',
+    why:'Esta página es la que vas a enlazar cuando colabores con marcas, te mencionen en prensa o alguien busque tu nombre — funciona como tu carta de presentación de nivel, no como página de venta directa.',
+    tutorial:[
+      { title:'Crea la página con URL <b>retrato-editorial-lima</b>. Esta vez el diseño debe priorizar imágenes grandes sobre texto — selecciona una plantilla de galería o portafolio si tu plataforma la tiene.', detail:'Esta página no busca convencer con argumentos, busca generar deseo visual inmediato. El formato tiene que reflejar eso desde el diseño, no solo desde las palabras.' },
+      { title:'Selecciona entre 8 y 12 de tus mejores piezas: las que usan el preset OilPainting_Night, tu luz dramática y tu storytelling visual más fuerte. Súbelas en alta calidad pero optimizadas para web (que no tarden en cargar).', detail:'Esta es tu vitrina de nivel artístico — el material que va a hacer que alguien piense "quiero algo así para mí" incluso si llegó buscando solo una foto de LinkedIn.' },
+      { title:'Escribe una sola línea de introducción arriba de la galería, por ejemplo: <i>"Retrato artístico con dirección de set, luz dramática y un acabado que no encontrarás en un estudio convencional."</i>', detail:'Una frase corta y segura de sí misma refuerza la sensación de exclusividad. Mucho texto explicando "por qué soy bueno" rompe el efecto que las fotos ya están logrando solas.' },
+      { title:'Agrega el precio premium (<b>S/600–1,200+</b>) en un solo lugar discreto, sin desglosarlo tanto como en las otras páginas.', detail:'En el segmento premium, demasiado detalle de precio puede sentirse como venta de supermercado. Aquí el precio confirma exclusividad, no convence por comparación.' },
+      { title:'Coloca el botón de contacto al final de la página, después de que la persona ya haya scrolleado por todas las fotos.', detail:'En esta línea el deseo se construye viendo el trabajo completo — poner el botón de contacto muy arriba interrumpe ese efecto antes de que termine de generarse.' }
+    ],
+    tip:'Esta es tu página más importante para que te enlacen desde fuera — es la que vas a compartir cuando alguien te mencione en prensa, en una colaboración o en redes de terceros.'
+  },
+  { id:'f6', phase:'fund', title:'Redactar 3 FAQ por página de servicio', desc:'Preguntas reales que la gente busca: qué ponerse, cuánto dura, qué pasa si llueve, cómo se entregan las fotos. Esto alimenta tanto SEO como GEO.', minutes:30, tag:'GEO',
+    why:'Los buscadores con inteligencia artificial extraen y citan contenido que ya viene en formato pregunta-respuesta porque es más fácil de resumir. Si tu web no tiene ese formato, esos sistemas citan a tu competencia en tu lugar.',
+    tutorial:[
+      { title:'Abre una nota y, para cada una de las 3 páginas de servicio, anota 3 preguntas reales que te han hecho clientes anteriores o que tú mismo googlearías antes de contratar a un fotógrafo.', detail:'Las preguntas reales (no inventadas) son justo las frases que la gente escribe en Google o le pregunta a un chatbot de IA — usar su mismo lenguaje es lo que te hace aparecer en esas búsquedas.' },
+      { title:'Escribe cada pregunta tal cual se busca, por ejemplo: <i>"¿Qué me pongo para mi foto de LinkedIn?"</i>, <i>"¿Cuánto dura una sesión familiar?"</i>, <i>"¿Qué pasa si llueve el día de la sesión?"</i>.', detail:'Mantener la pregunta en formato de búsqueda natural (no reformulada de forma "elegante") es lo que mejor calza con cómo la gente y las IA realmente buscan información.' },
+      { title:'Responde cada pregunta en 2 a 4 líneas, de forma directa y útil, sin relleno ni frases genéricas de venta.', detail:'Respuestas concisas y específicas son las que las herramientas de búsqueda con IA prefieren extraer y citar textualmente cuando alguien les pregunta por un fotógrafo en Lima.' },
+      { title:'Pega cada bloque de pregunta-respuesta al final de su página correspondiente, en texto visible (no escondido detrás de un acordeón que requiera clic si puedes evitarlo).', detail:'El contenido visible directamente en el HTML es más fácil de leer tanto para Google como para los sistemas de búsqueda con IA que el contenido que solo aparece tras una interacción.' }
+    ],
+    tip:'Este es el contenido que más fácilmente citan los buscadores con inteligencia artificial porque ya viene pre-empaquetado en formato pregunta-respuesta.'
+  },
+  { id:'f7', phase:'fund', title:'Unificar tu descripción base en todos los perfiles', desc:'Misma frase en Google Business, Instagram, LinkedIn y la web: "Roegut Lab es un estudio de fotografía en San Isidro, Lima, especializado en retratos de marca personal, sesiones de LinkedIn y fotografía familiar, dirigido por Javier Roeder."', minutes:20, tag:'GEO',
+    why:'Cuando una IA o un buscador encuentra la misma descripción exacta repetida en varias fuentes independientes, eso refuerza la confianza de que la información es correcta y consistente — es una señal de autoridad real.',
+    tutorial:[
+      { title:'Copia la frase base completa: <i>"Roegut Lab es un estudio de fotografía en San Isidro, Lima, especializado en retratos de marca personal, sesiones de LinkedIn y fotografía familiar, dirigido por Javier Roeder."</i>', detail:'Repetir exactamente la misma frase en todas tus plataformas crea lo que se llama consistencia de marca — esto hace que tanto Google como los sistemas de búsqueda con IA "confíen más" en la información porque coincide en todos lados.' },
+      { title:'Pégala en la biografía de Instagram (perfil → Editar perfil → Biografía) ajustando solo si el límite de caracteres no te alcanza.', detail:'Instagram suele ser de los primeros perfiles que alguien revisa después de ver tu Google Business — la coherencia entre ambos refuerza la sensación de seriedad profesional.' },
+      { title:'Pégala en la sección "Acerca de" o "Información" de tu perfil de LinkedIn.', detail:'LinkedIn es justamente donde la gente que busca fotos de LinkedIn puede terminar revisando tu propio perfil antes de contratarte — la coherencia aquí cierra el círculo de confianza.' },
+      { title:'Verifica que la misma frase (o una versión muy cercana) esté en la descripción de tu Google Business Profile y en el bloque "Sobre mí" de tu web.', detail:'Cuantas más fuentes digan exactamente lo mismo sobre quién eres y qué haces, más fuerte es la señal de autoridad que reciben los algoritmos de búsqueda y de IA sobre tu negocio.' },
+      { title:'Revisa que tu nombre de usuario o handle sea lo más parecido posible en todas las redes (por ejemplo @roegutlab), y ajústalo donde todavía no lo sea.', detail:'Un handle consistente facilita que la gente te encuentre de una red a otra y refuerza el reconocimiento de marca a simple vista.' }
+    ]
+  },
+
+  // FASE 2 — Validación de oferta (semanas 3-6)
+  { id:'v1', phase:'valid', title:'Hacer la lista de 8 personas de tu red cercana', desc:'Amigos, conocidos, gente del rubro que necesite foto de LinkedIn, familiar o editorial. Estas son tus primeras sesiones de lanzamiento.', minutes:20, tag:'Ventas',
+    why:'Las primeras reseñas y fotos de portafolio reales son el cimiento de todo lo demás — sin ellas, ninguna estrategia de SEO, GEO o anuncios tiene material real con el que trabajar.',
+    tutorial:[
+      { title:'Abre una nota nueva (en el celular o donde prefieras) y escribe 8 nombres de tu círculo cercano: amigos, familiares, conocidos del rubro creativo o corporativo.', detail:'Empezar con gente de confianza reduce la presión de la primera sesión y te da feedback honesto antes de mostrarte a clientes que no te conocen.' },
+      { title:'Junto a cada nombre, anota qué línea de servicio le conviene más: LinkedIn, familiar o editorial — piensa en su situación real (¿está buscando trabajo?, ¿tiene hijos chicos?, ¿le gusta el arte?).', detail:'Ofrecerle a cada persona la línea que realmente necesita aumenta muchísimo la probabilidad de que acepte, en vez de mandar la misma oferta genérica a todos.' },
+      { title:'Ordena la lista priorizando primero a quien tenga más visibilidad social (más seguidores activos, más probabilidad de compartir o recomendar).', detail:'Cada una de estas primeras sesiones no es solo un ingreso — es contenido y alcance. Empezar por quien más comparte multiplica el efecto de cada sesión de lanzamiento.' }
+    ]
+  },
+  { id:'v2', phase:'valid', title:'Escribir el mensaje de oferta de lanzamiento', desc:'Precio especial a cambio de reseña con texto + permiso de usar las fotos en tu portafolio. Mándalo a los 8 de tu lista.', minutes:20, tag:'Ventas',
+    tutorial:[
+      { title:'Escribe un mensaje corto y personal — no una plantilla fría de "estimado cliente" — donde cuentes que estás lanzando Roegut Lab con un precio especial de lanzamiento.', detail:'Un mensaje personal se siente como una invitación genuina entre conocidos, no como spam de venta, lo cual aumenta mucho la tasa de aceptación.' },
+      { title:'Sé explícito en la condición: a cambio del precio especial, pides una reseña con texto real en Google y permiso para usar las fotos resultantes en tu portafolio y redes.', detail:'Dejar la condición clara desde el inicio evita malentendidos después y asegura que cada sesión de lanzamiento te entregue algo de valor estratégico, no solo el cobro.' },
+      { title:'Agrega una fecha límite suave, por ejemplo: "estos cupos son solo para las próximas 3 semanas".', detail:'Un límite de tiempo genera decisión rápida — sin fecha, la gente posterga "para después" y termina sin reservar nunca.' },
+      { title:'Envía el mensaje personalizado, uno por uno, por WhatsApp directo a cada persona de tu lista de 8 — no lo mandes en un grupo ni como mensaje masivo.', detail:'Un mensaje 1 a 1 se siente especial y dirigido; un mensaje masivo o de grupo reduce drásticamente la sensación de exclusividad y la tasa de respuesta.' }
+    ]
+  },
+  { id:'v3', phase:'valid', title:'Sesión de lanzamiento #1', desc:'Ejecuta. Dirige la pose con seguridad — recuerda que la objeción que resuelves es justamente esa.', minutes:60, tag:'Sesión',
+    why:'Esta primera sesión real es la prueba de que tu método de dirección funciona con alguien que "no sabe posar" — es la base de tu primera reseña y de tu primer contenido de resultado real.',
+    tutorial:[
+      { title:'Antes de la sesión, define en una nota 3-4 poses guía según la línea de servicio: para LinkedIn poses cercanas y de confianza, para familiar poses naturales, para editorial poses más dramáticas.', detail:'Llegar con un plan de poses te da seguridad como director y evita los silencios incómodos de "no sé qué pedirte que hagas" frente al cliente.' },
+      { title:'Al llegar, dedica el primer minuto a explicarle a la persona cómo va a funcionar la sesión: cuántas poses vas a pedirle, cuánto va a durar, qué tan involucrado vas a estar dirigiendo.', detail:'Explicar el proceso de antemano relaja muchísimo a alguien que no está acostumbrado a posar — la ansiedad de "no sé qué hacer" baja en cuanto sabe qué esperar.' },
+      { title:'Durante la sesión, da instrucciones simples y muy concretas como "gira los hombros un poco hacia mí" o "bájate la mirada suave", en vez de pedir algo abstracto como "posa natural".', detail:'Las instrucciones corporales específicas son mucho más fáciles de ejecutar para alguien sin experiencia que conceptos vagos — esto es justo la "dirección experta" que te diferencia de un fotógrafo que solo dispara.' },
+      { title:'Al cerrar la sesión, pregúntale directamente cómo se sintió durante el proceso.', detail:'Esa respuesta es información valiosa que vas a poder usar después como insumo real para pedirle la reseña con texto.' }
+    ]
+  },
+  { id:'v4', phase:'valid', title:'Sesión de lanzamiento #2', desc:'Otra de tu lista de 8. Cada sesión es una reseña potencial y contenido para redes.', minutes:60, tag:'Sesión',
+    tutorial:[
+      { title:'Repite la misma estructura de dirección de la sesión #1, pero antes de empezar revisa mentalmente qué no fluyó bien la primera vez y ajústalo.', detail:'Cada sesión es una oportunidad de mejorar tu propio método de dirección — pulir pequeños detalles te hace cada vez más rápido y seguro.' },
+      { title:'Saca tu celular y graba entre 15 y 20 segundos de video mientras diriges, mostrando el proceso (sin que se note forzado).', detail:'Este material de "detrás de cámara" es justo lo que vas a necesitar en la fase de contenido (semanas 7-10) para mostrar que diriges, no solo disparas.' },
+      { title:'Al cerrar, recuerda el acuerdo: reseña con texto + permiso de uso de las fotos en tu portafolio.', detail:'Es fácil que en el momento ambos se olviden del acuerdo si no lo recuerdas explícitamente al final — confirma siempre antes de despedirte.' }
+    ]
+  },
+  { id:'v5', phase:'valid', title:'Sesión de lanzamiento #3', desc:'Sigue el ritmo. La meta del trimestre son 5-8 reseñas reales antes de pagar publicidad.', minutes:60, tag:'Sesión',
+    tutorial:[
+      { title:'Repite la misma estructura de dirección y grabación de BTS de las sesiones anteriores.', detail:'La repetición es lo que construye tu propio método replicable — cada sesión debería sentirse un poco más fluida que la anterior.' },
+      { title:'Si alguna pose o frase de dirección funcionó especialmente bien en sesiones pasadas, repítela tal cual en esta.', detail:'Estás construyendo, sesión por sesión, tu propio "manual de dirección" sin tener que escribirlo — simplemente reutiliza lo que ya comprobaste que funciona.' }
+    ]
+  },
+  { id:'v6', phase:'valid', title:'Pedir reseña con texto al primer cliente', desc:'No solo estrellas — pide que escriban 2-3 líneas reales. Eso es lo que citan tanto Google como las IA cuando alguien busca fotógrafo.', minutes:10, tag:'GEO',
+    why:'Una reseña con texto real es contenido citable: tanto el algoritmo de Google como los modelos de lenguaje pueden extraer esas frases para responder a alguien que pregunta por un fotógrafo en Lima.',
+    tutorial:[
+      { title:'Entra a tu Google Business Profile, busca el botón <b>"Compartir perfil"</b> o <b>"Pedir reseñas"</b> y copia el enlace directo que te genera.', detail:'Ese enlace lleva a la persona directo al formulario de reseña sin pasos extra — entre más fácil sea dejar la reseña, más probabilidad de que la complete.' },
+      { title:'Envía el enlace por WhatsApp con un mensaje cálido, agradeciendo la sesión y pidiendo específicamente que escriba 2-3 líneas sobre cómo se sintió, no solo que ponga las estrellas.', detail:'Las reseñas con texto son las que Google prioriza para el ranking de búsqueda local, y también son las que un sistema de IA puede citar cuando resume opiniones sobre tu negocio — las de solo estrellas no aportan nada de eso.' },
+      { title:'Si la persona no sabe qué escribir, sugiérele 1-2 ejes posibles: cómo la hiciste sentir cómoda durante la sesión, o qué le pareció el resultado final de las fotos.', detail:'Dar una guía mínima evita que la persona posponga la reseña por no saber qué decir — reduce la fricción del "ahora no, después lo hago" que casi siempre termina en nunca.' }
+    ]
+  },
+  { id:'v7', phase:'valid', title:'Pedir reseña con texto al segundo cliente', desc:'Mismo proceso. La consistencia de pedirlo siempre es lo que construye el acervo de reseñas.', minutes:10, tag:'GEO',
+    tutorial:[
+      { title:'Repite exactamente el mismo proceso de la tarea anterior: enlace de Google + mensaje cálido + petición específica de texto.', detail:'La consistencia en pedirlo siempre, sin excepción, es lo que construye un acervo real de reseñas con el tiempo — saltarte este paso "porque ya tienes una" frena tu crecimiento de autoridad local.' },
+      { title:'Si ya entregaste las fotos editadas a esta persona, pide la reseña justo después de la entrega.', detail:'El momento de mayor satisfacción del cliente es cuando recibe el resultado final — pedir la reseña en ese punto exacto aumenta mucho la probabilidad de que la deje y de que sea positiva.' }
+    ]
+  },
+  { id:'v8', phase:'valid', title:'Sesión de lanzamiento #4', desc:'Vas llegando a la mitad de la validación. Mantén el ritmo.', minutes:60, tag:'Sesión',
+    tutorial:[
+      { title:'Antes de empezar, repasa rápidamente tus notas mentales de las sesiones anteriores: qué funcionó bien, qué te gustaría hacer distinto.', detail:'Repasar antes de cada sesión convierte la experiencia acumulada en mejora real, en vez de quedarse solo como una sensación vaga de "lo hice mejor o peor".' },
+      { title:'Aplica la misma estructura de dirección + grabación de BTS de las sesiones previas.', detail:'Mantener el mismo proceso en cada sesión es lo que te permite comparar resultados y seguir perfeccionando tu método.' }
+    ]
+  },
+  { id:'v9', phase:'valid', title:'Sesión de lanzamiento #5', desc:'Con 5 sesiones ya tienes material real para mostrar resultados, no solo conceptos.', minutes:60, tag:'Sesión',
+    tutorial:[
+      { title:'Aplica el mismo método de dirección y grabación de BTS que en las sesiones anteriores.', detail:'A estas alturas el proceso ya debería sentirse natural — es la prueba de que el método que armaste sesión por sesión está funcionando.' },
+      { title:'Después de esta sesión, crea una carpeta llamada "Lanzamiento" en tu computadora o nube y organiza ahí todo el material (fotos finales, BTS, notas) de las 5 sesiones.', detail:'Vas a necesitar este material organizado y a la mano cuando llegues a la fase de contenido (semanas 7-10) — buscarlo disperso después te roba tiempo que podrías usar produciendo.' }
+    ]
+  },
+  { id:'v10', phase:'valid', title:'Revisar y responder cada reseña recibida', desc:'Contesta con calidez y específico — esto también suma a tu perfil de Google.', minutes:15, tag:'SEO',
+    why:'Google valora que el negocio responda activamente a sus reseñas — además, una respuesta específica se nota más humana y profesional para cualquiera que la lea después.',
+    tutorial:[
+      { title:'Entra a tu Google Business Profile y ve a la sección <b>Reseñas</b> en el menú lateral.', detail:'Esta sección reúne todas las reseñas que has recibido y te permite responder públicamente a cada una.' },
+      { title:'Para cada reseña, haz clic en <b>Responder</b> y escribe algo que mencione un detalle específico de esa sesión en particular (no una respuesta genérica copiada de "gracias por tu comentario").', detail:'Google valora las respuestas personalizadas como señal de un negocio activo y atento, y además se nota mucho más humano y genuino para cualquier persona que lea esa reseña después.' },
+      { title:'Agradece siempre, incluso si la reseña es breve o neutral.', detail:'Responder con gratitud a toda reseña (no solo a las más elogiosas) construye una reputación de profesionalismo consistente frente a futuros clientes que estén comparando opciones.' }
+    ]
+  },
+
+  // FASE 3 — Contenido + primera campaña (semanas 7-10)
+  { id:'c1', phase:'content', title:'Grabar reel de proceso #1', desc:'BTS de dirección de pose o setup de luz. Muestra que diriges, no solo disparas.', minutes:30, tag:'Contenido',
+    why:'Mostrar el proceso de dirección es lo que te diferencia de "alguien con cámara" — la gente paga por sentirse guiada, y un reel de proceso vende esa confianza antes de que reserven.',
+    tutorial:[
+      { title:'Revisa tu material BTS ya grabado (de las sesiones de validación) o planea grabar uno nuevo donde se vea claramente que estás dirigiendo: ajustando una pose, explicando algo, moviendo una luz.', detail:'El contenido de proceso es lo que comunica tu valor real — cualquiera puede tomar una foto, pero dirigir con seguridad a alguien que no sabe posar es justo tu diferenciador frente a la competencia genérica de Lima.' },
+      { title:'Si vas a grabar material nuevo, captura 3-5 clips cortos de 5 a 10 segundos cada uno, desde distintos ángulos (de frente, de perfil, desde atrás de la cámara).', detail:'Tener varios ángulos te da material suficiente para armar un reel dinámico con cortes, en vez de un solo plano fijo y aburrido.' },
+      { title:'Abre CapCut, importa los clips y edítalos con cortes rápidos. Agrega un texto en pantalla simple, por ejemplo: <i>"así dirijo una sesión de LinkedIn"</i>.', detail:'El texto en pantalla ayuda a que alguien entienda el contexto del video en los primeros 2 segundos, incluso si lo está viendo sin sonido — la mayoría de la gente navega redes así.' },
+      { title:'Publica el reel con un caption que invite a comentar o preguntar, por ejemplo: <i>"¿te ha pasado que no sabes qué cara poner en una foto?"</i>.', detail:'Las preguntas en el caption aumentan los comentarios, y los comentarios son una de las señales que más empuja el alcance de un post en el algoritmo de Instagram.' }
+    ]
+  },
+  { id:'c2', phase:'content', title:'Publicar post de resultado #1', desc:'Una foto editorial o de cliente (con permiso) que construya deseo real.', minutes:20, tag:'Contenido',
+    tutorial:[
+      { title:'Revisa tu carpeta de "Lanzamiento" y elige la foto más fuerte de tu material reciente (editorial propia o de cliente con permiso de uso).', detail:'Esta publicación debe generar deseo visual inmediato — elige siempre la pieza más fuerte, no la más reciente por default.' },
+      { title:'Escribe un caption que cuente algo del proceso o la intención detrás de la foto (por ejemplo qué buscabas lograr con esa luz o esa pose), en vez de solo poner "nueva sesión" o "disponible para reservas".', detail:'Un caption con contexto convierte una foto bonita en una historia memorable — eso es lo que la gente recuerda y comparte, no una descripción plana de servicio.' },
+      { title:'Publícala en el feed principal de Instagram, no solo en historias.', detail:'El feed es tu portafolio permanente y visible para cualquiera que visite tu perfil después; las historias desaparecen en 24 horas y no construyen ese archivo visual a largo plazo.' }
+    ]
+  },
+  { id:'c3', phase:'content', title:'Armar carrusel educativo: errores comunes en foto de LinkedIn', desc:'Contenido que responde búsquedas reales y construye autoridad SEO/GEO al mismo tiempo.', minutes:35, tag:'Contenido',
+    why:'Este tipo de contenido educativo es justo lo que la gente busca antes de decidir contratar — y reforzar el mismo mensaje en redes y en tu web multiplica las señales de autoridad para SEO y GEO.',
+    tutorial:[
+      { title:'Haz una lista de 5 errores comunes que ves en fotos de LinkedIn: fondo desordenado, luz dura desde arriba, expresión forzada, ropa que compite visualmente con la cara, foto recortada de una fiesta o evento.', detail:'Estos son problemas reales y reconocibles — cuando alguien los ve enumerados, automáticamente revisa su propia foto de perfil y siente la necesidad de corregirla.' },
+      { title:'Abre Canva, elige una plantilla de carrusel y crea 5-6 slides: una idea por slide, con texto grande y corto (máximo 1-2 líneas por slide).', detail:'Un slide con poco texto se lee rápido y completo en el feed; un slide saturado de texto hace que la gente deslice sin terminar de leer.' },
+      { title:'En la última slide, agrega una llamada a la acción suave, como: <i>"si quieres una foto que sí funcione, te ayudo a dirigirla"</i>.', detail:'Cerrar con una invitación clara (sin sonar a venta agresiva) convierte el valor educativo del carrusel en una oportunidad real de contacto.' },
+      { title:'Publica el carrusel y guarda el mismo contenido de texto — vas a poder reutilizarlo como párrafo dentro de tu página /fotos-linkedin-lima.', detail:'Reutilizar contenido entre redes y web te ahorra tiempo de producción y refuerza el mismo mensaje en distintos canales, lo cual fortalece tu posicionamiento de marca.' }
+    ]
+  },
+  { id:'c4', phase:'content', title:'Publicar pieza de arte puro de la semana', desc:'Videomapping, globo de chancho, proyecto experimental. El gancho que te diferencia de cualquier estudio genérico.', minutes:25, tag:'Arte',
+    why:'Este contenido no tiene que vender directamente — su trabajo es hacerte memorable e inconfundible frente a cualquier estudio fotográfico genérico de Lima.',
+    tutorial:[
+      { title:'Revisa tu archivo de proyectos experimentales (videomapping, el personaje del globo de chancho, pruebas de AR) y elige una pieza fuerte que no hayas mostrado recientemente en redes.', detail:'Este tipo de contenido es justo lo que ningún estudio fotográfico genérico de Lima puede mostrar — es tu diferenciador más fuerte frente a la competencia que vimos en el diagnóstico de mercado.' },
+      { title:'Si no tienes material nuevo disponible, dedica esta toma a producir algo pequeño: una prueba de proyección de 1 minuto, o un boceto rápido de composición con el personaje.', detail:'Mantener viva esta línea de contenido, aunque sea con piezas pequeñas, es lo que sostiene tu identidad de marca distinta a lo largo del tiempo.' },
+      { title:'Publica el contenido sin necesidad de explicarlo todo en el caption — deja que la rareza visual y la calidad generen la curiosidad por sí solas.', detail:'Sobreexplicar una pieza artística le quita parte de su magnetismo — el misterio y la calidad visual son los que generan comentarios tipo "¿cómo hiciste esto?".' }
+    ],
+    tip:'Este tipo de contenido no tiene que vender directamente. Su trabajo es hacerte memorable e inconfundible frente a cualquier otro fotógrafo de Lima.'
+  },
+  { id:'c5', phase:'content', title:'Grabar reel de proceso #2', desc:'Otro vistazo detrás de cámara — mantén la cadencia semanal.', minutes:30, tag:'Contenido',
+    tutorial:[
+      { title:'Repite la estructura del reel anterior, pero esta vez enfócate en otro momento del proceso: la edición en Lightroom, la selección de fotos, o el setup de luces antes de que llegue el cliente.', detail:'Mostrar distintas etapas de tu proceso (no siempre la misma) le da a tu audiencia una visión más completa de todo lo que hay detrás de una sesión, reforzando tu profesionalismo.' },
+      { title:'Si el primer reel fue hablado, prueba este formato con solo texto en pantalla y música de fondo.', detail:'Variar el formato evita que tu contenido se sienta repetitivo y te permite descubrir qué estilo genera más reacción en tu audiencia real.' }
+    ]
+  },
+  { id:'c6', phase:'content', title:'Publicar post de resultado #2', desc:'Sigue mostrando resultados reales de las sesiones de validación.', minutes:20, tag:'Contenido',
+    tutorial:[
+      { title:'Elige otra foto fuerte de tus sesiones de lanzamiento que todavía no hayas publicado.', detail:'Espaciar la publicación de tu material de validación te da contenido constante durante varias semanas sin tener que producir todo desde cero cada vez.' },
+      { title:'Esta vez prueba un formato de antes/después, o un mini storytelling en el caption sobre qué buscaba lograr esa persona con su sesión.', detail:'Variar el formato narrativo mantiene el interés de quienes ya te siguen y evita que tus publicaciones se sientan repetitivas entre sí.' }
+    ]
+  },
+  { id:'c7', phase:'content', title:'Armar carrusel educativo: cómo prepararte para tu sesión', desc:'Resuelve dudas antes de que las pregunten — reduce friction de compra.', minutes:35, tag:'Contenido',
+    tutorial:[
+      { title:'Lista 5 tips prácticos: qué ropa funciona mejor en cámara, cómo dormir bien antes de la sesión, qué llevar, cómo llegar relajado.', detail:'Estos son justo los pendientes mentales que alguien tiene antes de una sesión — resolverlos públicamente construye confianza incluso antes del primer contacto.' },
+      { title:'Diseña el carrusel en Canva manteniendo la misma plantilla y estilo visual que usaste en el carrusel anterior (mismos colores, misma tipografía).', detail:'La consistencia visual entre publicaciones educativas refuerza el reconocimiento de marca — la gente empieza a identificar tu contenido aunque no vea tu nombre.' },
+      { title:'Publica el carrusel y guarda el contenido para reutilizarlo como una sección de FAQ ampliada en tus páginas de servicio.', detail:'De nuevo, reutilizar contenido entre canales multiplica el valor de cada pieza que produces sin duplicar tu esfuerzo de creación.' }
+    ]
+  },
+  { id:'c8', phase:'content', title:'Configurar campaña en Meta Ads (línea LinkedIn)', desc:'Geolocalizada a San Isidro, Miraflores y San Borja. Ticket medio, decisión rápida — la línea más fácil de convertir primero.', minutes:50, tag:'Ads',
+    why:'La línea LinkedIn tiene el ciclo de decisión más corto y el ticket más accesible de las tres — es la mejor candidata para validar que la publicidad pagada funciona antes de invertir más en las otras líneas.',
+    tutorial:[
+      { title:'Entra a <b>Meta Ads Manager</b> (business.facebook.com/adsmanager) y haz clic en <b>Crear</b> para iniciar una campaña nueva.', detail:'Este es el panel oficial desde donde se gestionan los anuncios pagados tanto en Instagram como en Facebook.' },
+      { title:'En el objetivo de campaña, selecciona <b>Tráfico</b> o <b>Mensajes</b> — para un servicio local como el tuyo, "Mensajes" suele convertir mejor porque lleva directo a WhatsApp.', detail:'El objetivo de "Mensajes" optimiza el anuncio para que la gente te escriba directamente, que es justo el paso que más rápido cierra una venta de sesión fotográfica.' },
+      { title:'En la sección de audiencia, define la ubicación: San Isidro, Miraflores y San Borja. Ajusta el rango de edad entre 25 y 50 años, y agrega intereses relacionados con desarrollo profesional o LinkedIn.', detail:'Esta combinación geográfica y de intereses concentra tu presupuesto en las personas con mayor probabilidad real de necesitar una foto de LinkedIn y de poder pagarla.' },
+      { title:'En el creativo del anuncio, usa tu mejor foto de resultado de la línea LinkedIn junto con un texto corto que mencione la oferta y el precio orientativo.', detail:'Mostrar el resultado final (no una foto genérica de stock) es lo que genera confianza inmediata en la calidad de tu trabajo dentro del propio anuncio.' },
+      { title:'Define un presupuesto diario bajo para la primera semana, por ejemplo entre S/15 y S/20 por día.', detail:'Empezar con presupuesto bajo te permite probar si el anuncio funciona antes de comprometer más dinero — puedes escalar después si los resultados son buenos.' },
+      { title:'Configura el botón de llamada a la acción para que lleve directo a tu WhatsApp o a la página /fotos-linkedin-lima, y publica la campaña.', detail:'El destino del clic debe ser el camino más corto posible hacia la reserva — cada paso extra que le pidas a la persona reduce la probabilidad de que termine contratando.' }
+    ]
+  },
+  { id:'c9', phase:'content', title:'Revisar métricas de la primera semana de campaña', desc:'Ajusta creativo o audiencia según lo que esté funcionando.', minutes:25, tag:'Ads',
+    tutorial:[
+      { title:'Entra a Meta Ads Manager y revisa las columnas de <b>costo por mensaje</b> (o por clic) y cuántas conversaciones reales se abrieron en WhatsApp.', detail:'Estas métricas te dicen si el dinero invertido está generando contactos reales o solo visualizaciones sin acción — es la diferencia entre gastar bien o gastar a ciegas.' },
+      { title:'Si el costo por resultado es alto y hay pocas conversaciones, cambia primero la foto o el texto del anuncio antes de tocar la audiencia.', detail:'El creativo (la foto y el texto) suele tener más impacto en el rendimiento que pequeños ajustes de audiencia — cambiarlo primero te da información más clara sobre qué está fallando.' },
+      { title:'Si el creativo funciona bien pero la audiencia es muy amplia, reduce el radio geográfico o ajusta el rango de edad para concentrar mejor el presupuesto.', detail:'Una audiencia más concentrada en quien realmente puede convertirse en cliente reduce el desperdicio de presupuesto en personas que nunca te contratarían.' }
+    ]
+  },
+  { id:'c10', phase:'content', title:'Publicar pieza de arte puro #2', desc:'Mantén viva la diferenciación mientras la máquina de ventas empieza a rodar.', minutes:25, tag:'Arte',
+    tutorial:[
+      { title:'Repite el mismo proceso de selección o producción de la pieza de arte anterior: revisa tu archivo experimental o produce algo pequeño nuevo.', detail:'Sostener esta línea de contenido en paralelo a tus campañas de venta es lo que evita que tu marca se sienta solo comercial — mantiene viva la parte que te hace memorable.' },
+      { title:'Si tienes datos de qué reacción generó la pieza de arte anterior (comentarios, guardados, compartidos), inclínate hacia ese mismo estilo en esta nueva pieza.', detail:'Usar el feedback real de tu audiencia, en vez de adivinar, te permite afinar qué tipo de contenido artístico conecta más con la gente que te sigue.' }
+    ]
+  },
+
+  // FASE 4 — Cierre del trimestre / álbum (semanas 11-13)
+  { id:'a1', phase:'album', title:'Definir el concepto del proyecto editorial grande', desc:'Tu momento "álbum" del trimestre — el que redefine públicamente quién es Roegut Lab. ¿Coincide con Capijapi o es un evento propio?', minutes:45, tag:'Álbum',
+    why:'Este es tu equivalente al momento "álbum" de una carrera artística: el proyecto que redefine públicamente quién eres, en vez de simplemente sumar otro post más a la cadencia semanal.',
+    tutorial:[
+      { title:'Bloquea 45 minutos sin distracciones (celular en otro cuarto) y escribe a mano o en una nota qué quieres que la gente sienta al ver este proyecto terminado.', detail:'Definir la emoción objetivo antes que la logística evita que el proyecto se vuelva solo una lista de tareas técnicas sin una dirección artística clara.' },
+      { title:'Decide si el concepto se conecta con el lanzamiento de Capijapi, con tu línea de videomapping/AR, o si es un proyecto editorial completamente independiente.', detail:'Esta decisión determina todo lo que sigue: locación, talento, presupuesto y cómo lo vas a comunicar después al público.' },
+      { title:'Escribe en una sola frase el concepto central del proyecto (tu "logline"), como harías con una película o campaña.', detail:'Tener una frase clara te sirve como filtro de decisión durante toda la producción — cualquier elección que no encaje con esa frase, probablemente no debería estar en el proyecto.' },
+      { title:'Anota 3 a 5 referencias visuales (tuyas o de otros artistas/fotógrafos) que capturen el mood o atmósfera que buscas lograr.', detail:'Tener referencias visuales concretas evita ambigüedad cuando llegues al día del shoot y necesites tomar decisiones rápidas de luz, pose o locación.' }
+    ]
+  },
+  { id:'a2', phase:'album', title:'Planear locación, talento y equipo del proyecto', desc:'Logística del shoot grande: dónde, con quién, qué necesitas llevar.', minutes:40, tag:'Álbum',
+    tutorial:[
+      { title:'Define la locación exacta del shoot y, si es un espacio que no es tuyo, confirma el permiso de acceso con anticipación (llamada o mensaje al encargado del lugar).', detail:'Llegar el día del shoot sin permiso confirmado puede arruinar toda la producción — confirmarlo antes es el seguro más barato que existe para un proyecto grande.' },
+      { title:'Decide si necesitas modelo o talento adicional aparte de ti, y contáctalo con la mayor anticipación posible para coordinar fecha y expectativas.', detail:'El talento bueno suele tener agenda ocupada — contactar tarde reduce tus opciones y puede forzarte a bajar el nivel del proyecto por falta de tiempo.' },
+      { title:'Haz una lista de equipo necesario: cámara, lentes, luces (Godox MA5R, V1, octabox de 120cm), baterías cargadas y tarjetas de memoria de respaldo.', detail:'Revisar el equipo con anticipación evita el peor escenario posible: llegar al shoot grande del trimestre y descubrir que algo no carga o no funciona.' },
+      { title:'Define la fecha y hora exacta del shoot, considerando la luz natural si tu concepto la necesita (hora dorada, mediodía, etc).', detail:'La luz disponible en cada momento del día cambia completamente el resultado final — planearla con anticipación es parte del control creativo, no un detalle menor.' }
+    ]
+  },
+  { id:'a3', phase:'album', title:'Ejecutar el shoot del proyecto editorial', desc:'El momento que vas a usar como ancla de portafolio por meses.', minutes:120, tag:'Álbum',
+    tutorial:[
+      { title:'Llega a la locación con tiempo de margen suficiente para montar el equipo y revisar la luz antes de que llegue el talento.', detail:'Llegar con margen evita que tengas que improvisar el setup técnico justo cuando deberías estar dirigiendo creativamente a la persona frente a cámara.' },
+      { title:'Sigue tu plan de tomas predefinido, pero deja espacio para 2-3 tomas espontáneas que surjan naturalmente durante el shoot.', detail:'Los mejores resultados de un proyecto grande suelen combinar la dirección planeada con momentos genuinos que no se pueden guionizar del todo.' },
+      { title:'Cada 15-20 minutos, revisa en la pantalla de la cámara que la exposición y composición se mantengan consistentes con tu visión inicial.', detail:'Revisar sobre la marcha te permite corregir errores de luz o encuadre antes de que se repitan en decenas de tomas, ahorrándote dolores de cabeza en la edición.' },
+      { title:'Al cerrar el shoot, haz un respaldo inmediato del material en dos lugares distintos (por ejemplo la tarjeta de memoria original más una copia en disco duro o nube).', detail:'El material de tu proyecto insignia del trimestre no se puede perder — un respaldo doble es la única forma de dormir tranquilo esa noche.' }
+    ]
+  },
+  { id:'a4', phase:'album', title:'Editar el material del proyecto editorial', desc:'Aplica tu firma visual completa — este es el material insignia.', minutes:90, tag:'Álbum',
+    tutorial:[
+      { title:'Haz una primera selección rápida del material, marcando solo las 15-20 mejores tomas (usa estrellas o banderas en tu software de edición).', detail:'Seleccionar rápido y sin sobrepensar en esta primera pasada evita perder horas dudando — la intuición inicial suele ser bastante acertada.' },
+      { title:'Aplica tu preset base (OilPainting_Night u otro que corresponda al concepto del proyecto) y ajusta luz y color toma por toma.', detail:'El preset te da consistencia de partida, pero cada toma necesita ajustes finos porque la luz real nunca es exactamente igual entre una foto y otra.' },
+      { title:'Revisa la consistencia de tono entre todas las fotos finales seleccionadas — todas deben sentirse parte de una misma serie visual.', detail:'Un proyecto editorial se percibe como "profesional y con dirección" precisamente cuando todas las piezas se ven coherentes entre sí, no como fotos sueltas con ediciones distintas.' },
+      { title:'Exporta dos versiones: una en alta resolución para impresión o portafolio, y otra optimizada en peso para subir a redes sociales.', detail:'Cada plataforma necesita un formato distinto — usar la versión equivocada puede verse pixelada en impresión o tardar mucho en cargar en redes.' }
+    ]
+  },
+  { id:'a5', phase:'album', title:'Lanzar el proyecto editorial en redes y web', desc:'Publícalo como evento, no como post de rutina. Avisa a tu lista, pide que lo compartan.', minutes:30, tag:'Álbum',
+    tutorial:[
+      { title:'Escribe un texto de lanzamiento que cuente el concepto detrás del proyecto (la frase "logline" que definiste en la tarea a1), no solo "nuevo trabajo disponible".', detail:'Contar la intención detrás del proyecto convierte una publicación más en un evento narrativo que la gente quiere seguir y compartir.' },
+      { title:'Publica el material como carrusel o reel en Instagram, y fíjalo en tu feed o en una historia destacada para que no se pierda con el tiempo.', detail:'Fijar el contenido asegura que cualquier persona nueva que visite tu perfil vea primero tu trabajo más fuerte del trimestre, no una publicación cualquiera más antigua.' },
+      { title:'Envía el enlace directo de la publicación a tu lista de contactos cercanos pidiendo explícitamente que lo compartan si les gusta.', detail:'Pedir el compartido de forma directa (en vez de esperar que pase solo) multiplica muchísimo el alcance real de tu proyecto insignia.' },
+      { title:'Considera enviar el material también a alguna cuenta o medio de cultura/arte de Lima que pueda republicarlo o mencionarlo.', detail:'Una mención o enlace desde un tercero relevante es justo el tipo de señal de autoridad externa que más ayuda tanto a tu SEO como a tu reputación de marca.' }
+    ]
+  },
+  { id:'a6', phase:'album', title:'Actualizar las 3 páginas de servicio con material nuevo', desc:'Reemplaza ejemplos viejos con el resultado fresco del proyecto editorial.', minutes:35, tag:'Web',
+    tutorial:[
+      { title:'Entra al editor de tu web y abre cada una de las 3 páginas de servicio: LinkedIn, familiar y editorial.', detail:'Mantener tus páginas con material fresco demuestra actividad constante, tanto a los visitantes como a Google, que premia los sitios actualizados frente a los abandonados.' },
+      { title:'En cada página, reemplaza al menos 2-3 fotos de ejemplo por material nuevo producido durante este trimestre.', detail:'Las fotos más recientes reflejan mejor tu nivel actual — mostrar ejemplos viejos puede transmitir una imagen menos actualizada de tu trabajo real.' },
+      { title:'Revisa que los textos (precios, condiciones, FAQ) sigan vigentes y ajusta cualquier dato que haya cambiado desde que escribiste la página por primera vez.', detail:'Un precio o condición desactualizada puede generar malentendidos incómodos con un cliente que llega esperando la oferta antigua.' }
+    ]
+  },
+  { id:'a7', phase:'album', title:'Hacer balance del trimestre: qué funcionó, qué no', desc:'Revisa reseñas, sesiones cerradas, tráfico de las páginas. Define el plan del siguiente trimestre.', minutes:40, tag:'Revisión',
+    why:'Sin esta revisión, el siguiente trimestre arranca a ciegas repitiendo lo mismo en automático en vez de construir sobre lo que ya demostraste que funciona.',
+    tutorial:[
+      { title:'Cuenta cuántas sesiones cerraste en total durante el trimestre, cuántas reseñas obtuviste y cuál línea de servicio (LinkedIn, familiar o editorial) tuvo más demanda.', detail:'Tener estos números claros te permite tomar decisiones basadas en datos reales para el siguiente trimestre, en vez de solo intuición o sensación general.' },
+      { title:'Revisa en Google Business Profile y en Meta Ads Manager qué publicación o anuncio generó más interacciones o consultas directas.', detail:'Identificar qué contenido específico funcionó mejor te ahorra tiempo de prueba y error en el siguiente ciclo — puedes repetir y escalar lo que ya demostró funcionar.' },
+      { title:'Anota 3 cosas que funcionaron bien durante el trimestre y 2 cosas que ajustarías o harías distinto en el siguiente.', detail:'Convertir la experiencia del trimestre en aprendizajes concretos y escritos es lo que evita repetir los mismos errores sin darte cuenta.' },
+      { title:'Define cuál será el próximo "momento álbum" o gran proyecto que quieres construir en los siguientes 90 días.', detail:'Tener ya en mente el siguiente gran hito mantiene el impulso de crecimiento sin pausas largas entre un trimestre y el siguiente.' }
+    ]
+  },
+];
+
+const TOTAL = TASKS.length;
+const STORAGE_KEY = 'roegut_progress_v2';
+
+// ---------------------------------------------------------------
+// STATE
+// ---------------------------------------------------------------
+let state = {
+  completed: {},     // id -> { note, ts }
+  stepProgress: {},  // taskId -> { stepIndex: true }
+  streak: 0,
+  lastActiveDay: null,
+};
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = Object.assign(state, JSON.parse(raw));
+    if (!state.stepProgress) state.stepProgress = {};
+  } catch(e){}
+}
+function saveState(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+}
+
+function dayKey(d){
+  return d.toISOString().slice(0,10);
+}
+
+function bumpStreak(){
+  const today = dayKey(new Date());
+  if (state.lastActiveDay === today) return; // already counted today
+  const y = new Date(); y.setDate(y.getDate()-1);
+  const yesterday = dayKey(y);
+  if (state.lastActiveDay === yesterday) {
+    state.streak += 1;
+  } else {
+    state.streak = 1;
+  }
+  state.lastActiveDay = today;
+}
+
+// ---------------------------------------------------------------
+// TIMER
+// ---------------------------------------------------------------
+let timer = { seconds: 0, total: 0, running:false, interval:null };
+
+function pad2(n){
+  n = String(n);
+  return n.length < 2 ? '0'+n : n;
+}
+
+function fmt(s){
+  const m = pad2(Math.floor(s/60));
+  const ss = pad2(s%60);
+  return m+':'+ss;
+}
+
+function startTimer(totalSeconds){
+  clearInterval(timer.interval);
+  timer.seconds = totalSeconds;
+  timer.total = totalSeconds;
+  timer.running = true;
+  renderTimer();
+  timer.interval = setInterval(()=>{
+    timer.seconds -= 1;
+    if (timer.seconds <= 0){
+      clearInterval(timer.interval);
+      timer.running = false;
+      timer.seconds = 0;
+      renderTimer();
+      showToast('Tiempo cumplido — marca la toma como lista cuando termines');
+      return;
+    }
+    renderTimer();
+  }, 1000);
+}
+function pauseTimer(){
+  clearInterval(timer.interval);
+  timer.running = false;
+  renderTimer();
+}
+function resumeTimer(){
+  if (timer.seconds <= 0) return;
+  timer.running = true;
+  renderTimer();
+  timer.interval = setInterval(()=>{
+    timer.seconds -= 1;
+    if (timer.seconds <= 0){
+      clearInterval(timer.interval);
+      timer.running = false;
+      timer.seconds = 0;
+      renderTimer();
+      showToast('Tiempo cumplido — marca la toma como lista cuando termines');
+      return;
+    }
+    renderTimer();
+  }, 1000);
+}
+function renderTimer(){
+  const d = document.getElementById('timerDisplay');
+  if (!d) return;
+  d.textContent = fmt(timer.seconds);
+  d.classList.toggle('running', timer.running);
+}
+
+// ---------------------------------------------------------------
+// RENDER: progress rail
+// ---------------------------------------------------------------
+function renderRail(){
+  const doneCount = Object.keys(state.completed).length;
+  const pct = Math.round((doneCount/TOTAL)*100);
+  document.getElementById('railFill').style.width = pct+'%';
+  document.getElementById('railPct').textContent = pct+'%';
+  document.getElementById('doneNum').textContent = doneCount;
+  document.getElementById('streakNum').textContent = state.streak;
+
+  const currentTask = getNextTask();
+  const currentPhase = currentTask ? currentTask.phase : (allDone() ? PHASES[PHASES.length-1].id : PHASES[0].id);
+
+  const railPhases = document.getElementById('railPhases');
+  railPhases.innerHTML = '';
+  PHASES.forEach(p=>{
+    const span = document.createElement('span');
+    span.textContent = p.label+' · '+p.short;
+    if (p.id === currentPhase) span.classList.add('active');
+    railPhases.appendChild(span);
+  });
+}
+
+function allDone(){
+  return Object.keys(state.completed).length >= TOTAL;
+}
+
+function getNextTask(){
+  for (const t of TASKS){
+    if (!state.completed[t.id]) return t;
+  }
+  return null;
+}
+
+const PHASE_LABELS = {fund:'Fundación', valid:'Validación', content:'Contenido', album:'Álbum'};
+
+// ---------------------------------------------------------------
+// RENDER: mission card
+// ---------------------------------------------------------------
+function renderMission(){
+  const slot = document.getElementById('missionSlot');
+  const task = getNextTask();
+  clearInterval(timer.interval);
+  timer = { seconds:0, total:0, running:false, interval:null };
+
+  if (!task){
+    slot.innerHTML = `
+      <div class="mission-card">
+        <div class="mission-tape"></div>
+        <div class="empty-state">
+          <div class="done-icon">🎬</div>
+          <div class="done-title">Corte final. El plan de 90 días está completo.</div>
+          <div class="done-sub">Las ${TOTAL} tomas quedaron en el bote. Es momento de revisar resultados y planear el próximo trimestre.</div>
+        </div>
+      </div>`;
+    renderRail();
+    return;
+  }
+
+  const idx = TASKS.findIndex(t=>t.id===task.id);
+  const takeNum = pad2(idx+1);
+
+  slot.innerHTML = `
+    <div class="mission-card">
+      <div class="mission-tape"></div>
+      <div class="mission-head">
+        <span class="take-tag">TOMA ${takeNum} / ${TOTAL}</span>
+        <span class="phase-tag">${PHASE_LABELS[task.phase]}</span>
+      </div>
+      <div class="mission-body">
+        <h2 class="mission-title">${task.title}</h2>
+        <p class="mission-desc">${task.desc}</p>
+        <div class="mission-meta">
+          <div class="meta-pill">⏱ <b>${task.minutes} min</b> sugeridos</div>
+          <div class="meta-pill">🏷 <b>${task.tag}</b></div>
+        </div>
+        <div class="tutorial-toggle" id="tutorialToggle">
+          <div class="tutorial-toggle-left">
+            <span>📋 Tutorial paso a paso</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="tutorial-mini-progress" id="tutorialMiniProgress"></span>
+            <span class="tutorial-chevron" id="tutorialChevron">▾</span>
+          </div>
+        </div>
+        <div class="tutorial-panel" id="tutorialPanel">
+          ${renderTutorialInner(task)}
+        </div>
+        <div class="timer-zone">
+          <div class="timer-display" id="timerDisplay">${fmt(task.minutes*60)}</div>
+          <div class="timer-controls" id="timerControls"></div>
+        </div>
+        <textarea class="log-input" id="noteInput" placeholder="Anota algo rápido: qué hiciste, qué resultado salió, qué te falta..."></textarea>
+        <div class="action-row">
+          <button class="btn-complete" id="completeBtn">Marcar toma como lista ✓</button>
+          <button class="btn-skip" id="skipBtn">saltar por ahora</button>
+        </div>
+      </div>
+    </div>`;
+
+  renderTimerControls(task);
+  renderTimer();
+  updateTutorialProgressBadge(task);
+
+  document.getElementById('completeBtn').onclick = ()=>completeTask(task);
+  document.getElementById('skipBtn').onclick = ()=>skipTask(task);
+  document.getElementById('tutorialToggle').onclick = ()=>{
+    document.getElementById('tutorialPanel').classList.toggle('open');
+    document.getElementById('tutorialChevron').classList.toggle('open');
+  };
+  wireTutorialSteps(task);
+
+  renderRail();
+}
+
+// ---------------------------------------------------------------
+// TUTORIAL STEP CHECKLIST (per-task step persistence — "guardado de nivel")
+// ---------------------------------------------------------------
+function getStepProgress(taskId){
+  if (!state.stepProgress) state.stepProgress = {};
+  if (!state.stepProgress[taskId]) state.stepProgress[taskId] = {};
+  return state.stepProgress[taskId];
+}
+
+function renderTutorialInner(task){
+  const steps = task.tutorial || [];
+  const progress = getStepProgress(task.id);
+  const doneCount = steps.filter((s,i)=>progress[i]).length;
+  const pct = steps.length ? Math.round((doneCount/steps.length)*100) : 0;
+
+  let html = '';
+  if (task.why){
+    html += `<div class="why-box">🎯 <span><b>Por qué importa:</b> ${task.why}</span></div>`;
+  }
+  html += `
+    <div class="level-bar-row">
+      <span class="level-bar-label">Nivel del tutorial</span>
+      <div class="level-bar-track"><div class="level-bar-fill" id="levelBarFill" style="width:${pct}%"></div></div>
+      <span class="level-bar-label" id="levelBarPct">${doneCount}/${steps.length}</span>
+    </div>`;
+
+  steps.forEach((step,i)=>{
+    const isDone = !!progress[i];
+    html += `
+      <div class="tutorial-step${isDone?' step-done':''}" data-step-index="${i}">
+        <div class="tutorial-step-row" data-toggle-step="${i}">
+          <div class="step-check">${isDone?'✓':''}</div>
+          <div class="step-main">
+            <div class="step-title"><span class="step-num-tag">${i+1}.</span>${step.title}</div>
+            <div class="step-detail">${step.detail}${step.why ? `<div class="step-why">→ ${step.why}</div>` : ''}</div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  if (task.tip){
+    html += `<div class="tutorial-tip">💡 <span><b>Tip:</b> ${task.tip}</span></div>`;
+  }
+  if (steps.length && doneCount === steps.length){
+    html += `<div class="tutorial-complete-banner">🏆 Nivel completo — ya recorriste todo el tutorial de esta toma.</div>`;
+  }
+  return html;
+}
+
+function wireTutorialSteps(task){
+  const panel = document.getElementById('tutorialPanel');
+  if (!panel) return;
+  panel.querySelectorAll('[data-toggle-step]').forEach(row=>{
+    row.onclick = (e)=>{
+      const i = row.getAttribute('data-toggle-step');
+      const progress = getStepProgress(task.id);
+      progress[i] = !progress[i];
+      saveState();
+      panel.innerHTML = renderTutorialInner(task);
+      wireTutorialSteps(task);
+      updateTutorialProgressBadge(task);
+    };
+  });
+}
+
+function updateTutorialProgressBadge(task){
+  const badge = document.getElementById('tutorialMiniProgress');
+  if (!badge) return;
+  const steps = task.tutorial || [];
+  const progress = getStepProgress(task.id);
+  const doneCount = steps.filter((s,i)=>progress[i]).length;
+  const isComplete = doneCount === steps.length && steps.length;
+  badge.textContent = isComplete ? '✓ completo' : `${doneCount}/${steps.length} pasos`;
+  badge.classList.toggle('complete', !!isComplete);
+}
+
+function renderTimerControls(task){
+  const c = document.getElementById('timerControls');
+  c.innerHTML = `
+    <button class="tbtn primary" id="btnStart">Iniciar reto</button>
+    <button class="tbtn" id="btnPause" style="display:none">Pausar</button>
+    <button class="tbtn" id="btnResume" style="display:none">Seguir</button>
+  `;
+  function wirePauseButton(){
+    const btn = document.getElementById('btnPause');
+    if (btn) btn.onclick = onPauseClick;
+  }
+  function onPauseClick(){
+    pauseTimer();
+    c.innerHTML = `<button class="tbtn primary" id="btnResume">Seguir</button>`;
+    document.getElementById('btnResume').onclick = onResumeClick;
+  }
+  function onResumeClick(){
+    resumeTimer();
+    c.innerHTML = `<button class="tbtn" id="btnPause">Pausar</button>`;
+    wirePauseButton();
+  }
+  document.getElementById('btnStart').onclick = ()=>{
+    startTimer(task.minutes*60);
+    c.innerHTML = `<button class="tbtn" id="btnPause">Pausar</button>`;
+    wirePauseButton();
+  };
+}
+
+function completeTask(task){
+  const note = document.getElementById('noteInput').value.trim();
+  state.completed[task.id] = { note: note, ts: new Date().toISOString() };
+  bumpStreak();
+  saveState();
+  showToast(pickCelebration());
+  flashAndAdvance();
+}
+
+function skipTask(task){
+  // move task to end of queue visually by marking a "skip order" — simplest: just re-render next, leave it pending
+  // We simulate "later" by temporarily reordering: push skipped task after next 2 tasks.
+  const idx = TASKS.findIndex(t=>t.id===task.id);
+  if (idx > -1 && idx < TASKS.length-1){
+    const [t] = TASKS.splice(idx,1);
+    const insertAt = Math.min(idx+3, TASKS.length);
+    TASKS.splice(insertAt,0,t);
+  }
+  renderMission();
+}
+
+function flashAndAdvance(){
+  const slot = document.getElementById('missionSlot');
+  slot.innerHTML = `
+    <div class="mission-card">
+      <div class="mission-tape"></div>
+      <div class="done-flash">
+        <div class="done-icon">✅</div>
+        <div class="done-title">Toma en el bote.</div>
+        <div class="done-sub">Bien ahí. Vamos con la siguiente cuando quieras.</div>
+        <button class="tbtn primary" id="nextBtn" style="padding:12px 22px; font-size:13.5px;">Ver la próxima toma →</button>
+      </div>
+    </div>`;
+  document.getElementById('nextBtn').onclick = renderMission;
+  renderRail();
+  renderHistory();
+}
+
+const CELEBRATIONS = [
+  'Toma OK. Roegut Lab avanza.',
+  'Corte. Eso quedó listo.',
+  'Bien ahí — el plan se mueve solo.',
+  'Una menos. Así se construye el referente.',
+  'Eso es disciplina de set, no de casualidad.',
+  'Quedó en el bote. Siguiente.',
+];
+function pickCelebration(){
+  return CELEBRATIONS[Math.floor(Math.random()*CELEBRATIONS.length)];
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._hideTimeout);
+  t._hideTimeout = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+// ---------------------------------------------------------------
+// RENDER: history / all tasks
+// ---------------------------------------------------------------
+function renderHistory(){
+  const panel = document.getElementById('historyPanel');
+  panel.innerHTML = '';
+  PHASES.forEach(p=>{
+    const tasksInPhase = TASKS.filter(t=>t.phase===p.id);
+    const doneInPhase = tasksInPhase.filter(t=>state.completed[t.id]).length;
+    const block = document.createElement('div');
+    block.className = 'phase-block';
+    const head = document.createElement('div');
+    head.className = 'phase-block-head';
+    head.innerHTML = `<span>${p.label} · ${p.short}</span><span>${doneInPhase}/${tasksInPhase.length}</span>`;
+    block.appendChild(head);
+    tasksInPhase.forEach(t=>{
+      const done = state.completed[t.id];
+      const row = document.createElement('div');
+      row.className = 'task-row'+(done?' done':'');
+      const when = done ? new Date(done.ts).toLocaleDateString('es-PE',{day:'2-digit',month:'short'}) : '';
+      row.innerHTML = `
+        <div class="task-check">${done?'✓':''}</div>
+        <div class="task-text">
+          <div class="task-text-title">${t.title}</div>
+          ${done && done.note ? `<div class="task-note">"${escapeHtml(done.note)}"</div>` : ''}
+        </div>
+        <div class="task-when">${when}</div>
+      `;
+      block.appendChild(row);
+    });
+    panel.appendChild(block);
+  });
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ---------------------------------------------------------------
+// INIT
+// ---------------------------------------------------------------
+loadState();
+renderMission();
+renderHistory();
+
+document.getElementById('historyToggle').onclick = ()=>{
+  const panel = document.getElementById('historyPanel');
+  const chev = document.getElementById('historyChevron');
+  panel.classList.toggle('open');
+  chev.classList.toggle('open');
+};
+
+document.getElementById('resetBtn').onclick = ()=>{
+  if (confirm('¿Reiniciar todo el progreso del plan? Esto borra tomas completadas, racha y notas.')){
+    state = { completed:{}, stepProgress:{}, streak:0, lastActiveDay:null };
+    saveState();
+    renderMission();
+    renderHistory();
+    showToast('Progreso reiniciado. Set limpio para empezar de nuevo.');
+  }
+};
+
+})();
+</script>
+</body>
+</html>
